@@ -1,50 +1,60 @@
-function doPost(e) {
-  try {
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-    
-    // สร้างหัวตารางอัตโนมัติหากยังไม่มีข้อมูล (แถวที่ 1)
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow([
-        "วัน-เวลาที่สั่งซื้อ",
-        "รหัสออเดอร์",
-        "ชื่อลูกค้า",
-        "เบอร์โทรศัพท์",
-        "ที่อยู่จัดส่ง",
-        "รายการสินค้า",
-        "ยอดรวมค่าสินค้า (บาท)",
-        "ค่าจัดส่ง (บาท)",
-        "ยอดสุทธิ (บาท)",
-        "วิธีชำระเงิน",
-        "สถานะ"
-      ]);
-      sheet.getRange(1, 1, 1, 11).setFontWeight("bold").setBackground("#f3f4f6");
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Body Scent | กลิ่นหอมที่ใช่ในแบบคุณ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #FAF9F6;
+      color: #2C2C2C;
     }
+    .font-serif-brand {
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-stone-200 selection:text-stone-900">
 
-    var data = JSON.parse(e.postData.contents);
-    var timestamp = new Date().toLocaleString("th-TH", { timeZone: "Asia/Bangkok" });
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-stone-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <span class="font-serif-brand text-2xl sm:text-3xl font-semibold tracking-wider text-stone-900">BODY SCENT</span>
+      </a>
 
-    // เพิ่มแถวข้อมูลออเดอร์ใหม่
-    sheet.appendRow([
-      timestamp,
-      data.orderId || "-",
-      data.customerName || "-",
-      "'" + (data.phone || "-"), // ใส่เครื่องหมาย ' นำหน้าเพื่อป้องกันเลข 0 หาย
-      data.address || "-",
-      data.items || "-",
-      data.subtotal || 0,
-      data.shipping || 0,
-      data.total || 0,
-      data.paymentMethod || "-",
-      "รอดำเนินการ"
-    ]);
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Settings Button (Google Sheets URL) -->
+        <button onclick="openSettingsModal()" title="ตั้งค่าเชื่อมต่อ Google Sheets" class="p-2 text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-full transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
 
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "success", message: "บันทึกออเดอร์เรียบร้อย" }))
-      .setMimeType(ContentService.MimeType.JSON);
+        <!-- Cart Button -->
+        <button onclick="toggleCart(true)" class="relative flex items-center gap-2 bg-stone-900 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-stone-800 transition shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span>ตะกร้า</span>
+          <span id="cart-badge" class="bg-white text-stone-900 text-xs font-semibold px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-  } catch (error) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "error", message: error.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
+  <!-- Hero Section -->
+  <section class="max-w-6xl mx-auto px-4 sm
