@@ -1,1 +1,50 @@
+function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    
+    // สร้างหัวตารางอัตโนมัติหากยังไม่มีข้อมูล (แถวที่ 1)
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        "วัน-เวลาที่สั่งซื้อ",
+        "รหัสออเดอร์",
+        "ชื่อลูกค้า",
+        "เบอร์โทรศัพท์",
+        "ที่อยู่จัดส่ง",
+        "รายการสินค้า",
+        "ยอดรวมค่าสินค้า (บาท)",
+        "ค่าจัดส่ง (บาท)",
+        "ยอดสุทธิ (บาท)",
+        "วิธีชำระเงิน",
+        "สถานะ"
+      ]);
+      sheet.getRange(1, 1, 1, 11).setFontWeight("bold").setBackground("#f3f4f6");
+    }
 
+    var data = JSON.parse(e.postData.contents);
+    var timestamp = new Date().toLocaleString("th-TH", { timeZone: "Asia/Bangkok" });
+
+    // เพิ่มแถวข้อมูลออเดอร์ใหม่
+    sheet.appendRow([
+      timestamp,
+      data.orderId || "-",
+      data.customerName || "-",
+      "'" + (data.phone || "-"), // ใส่เครื่องหมาย ' นำหน้าเพื่อป้องกันเลข 0 หาย
+      data.address || "-",
+      data.items || "-",
+      data.subtotal || 0,
+      data.shipping || 0,
+      data.total || 0,
+      data.paymentMethod || "-",
+      "รอดำเนินการ"
+    ]);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "success", message: "บันทึกออเดอร์เรียบร้อย" }))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch (error) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: error.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
